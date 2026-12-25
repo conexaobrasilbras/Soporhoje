@@ -1,0 +1,40 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Só por hoje | Adega Irmãos Oliveira</title>
+<style>
+:root{--noite:#0f2e2a;--gelo:#e6f4f6;--ambar:#ffb627;--tinta:#10201e;--branco:#fff}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:var(--gelo);color:var(--tinta)}
+header{background:var(--noite);color:var(--branco);padding:24px 16px;text-align:center}
+h1{margin:0;font:900 clamp(40px,13vw,72px)/.95 Impact,'Arial Narrow',sans-serif}
+.preco{display:inline-block;margin:14px 0 6px;padding:6px 20px;background:var(--ambar);color:var(--tinta);font:900 48px Impact,sans-serif;transform:rotate(-2deg)}
+main{max-width:520px;margin:auto;padding:16px}
+.item{background:var(--branco);border-left:10px solid var(--c);padding:12px;margin-bottom:10px}
+.item b{display:block;font-size:18px}
+select,input,button{width:100%;font:inherit;padding:12px;margin-top:8px;border:1px solid #9bb8bb;border-radius:6px;background:var(--branco);color:var(--tinta)}
+button{background:var(--noite);color:var(--branco);font-weight:700;border:0}button:disabled{opacity:.4}
+li button{width:auto;padding:4px 10px;margin-left:8px}label{display:block;margin-top:10px}label input[type=checkbox],label input[type=radio]{width:auto;margin-right:8px}
+.total{font-size:26px;font-weight:800}[hidden]{display:none}
+</style></head><body>
+<header><div>Adega Irmãos Oliveira</div><h1>SÓ POR HOJE</h1><div class="preco">R$ 11</div><div>Qualquer copão de 500 ml com gelo saborizado, enquanto durar o estoque.</div></header>
+<main><div id="lista"></div>
+<h2>Seu pedido</h2><ul id="carrinho"><li>Escolha um copão acima.</li></ul><div class="total" id="total">R$ 0,00</div>
+<p><b>Somente retirada</b> na Rua Pouso Alegre, 65, Jardim Paraíso.</p>
+<input id="nome" placeholder="Seu nome" aria-label="Seu nome"><input id="fone" type="tel" placeholder="Seu WhatsApp" aria-label="Seu WhatsApp">
+<label><input type="checkbox" id="maior">Tenho 18 anos ou mais e apresento documento</label>
+<button id="enviar" disabled>Enviar pedido no WhatsApp</button>
+<p>O pagamento é por Pix, enviado pelo WhatsApp após a confirmação. Venda proibida para menores de 18 anos. Se beber, não dirija.</p></main>
+<script>
+const combos=[["Coquetel de Gin Melancia","com energético de melancia. Combina com gelo de melancia","#e8455a"],["Coquetel de Gin Morango","com energético tropical. Combina com gelo de morango","#ff6f91"],["Gin Uva Verde","com energético de maçã verde. Combina com gelo de maçã verde","#7cb342"],["Gin Eternity","com energético tropical. Combina com gelo de frutas cítricas ou limão","#00a6a6"],["Vodka Maçã Verde","vodka com energético de maçã verde. Combina com gelo de maçã verde","#4caf50"],["Vodka Melancia","vodka com energético de melancia. Combina com gelo de melancia","#d32f2f"]];
+const gelos={"Laranja":2,"Melancia":2,"Maçã verde":2,"Morango":1,"Maracujá":1,"Limão":1,"Limão e framboesa":1,"Frutas cítricas":1,"Tradicional (sabor energético)":1};
+let cart=[];const $=id=>document.getElementById(id);
+const usado=g=>cart.filter(i=>i.g==g).length;
+combos.forEach(([n,d,c],k)=>{$("lista").insertAdjacentHTML("beforeend",`<div class="item" style="--c:${c}"><b>${n}</b>${d}<select id="g${k}" aria-label="Sabor do gelo para ${n}"></select><button id="a${k}">Adicionar</button></div>`);
+$("a"+k).onclick=()=>{const g=$("g"+k).value;if(!g)return;cart.push({n,g});draw()}});
+function draw(){combos.forEach((_,k)=>{const s=$("g"+k),v=s.value;s.innerHTML='<option value="">Escolha o gelo</option>'+Object.keys(gelos).filter(g=>usado(g)<gelos[g]).map(g=>`<option>${g}</option>`).join("");s.value=v});
+$("carrinho").innerHTML=cart.map((i,x)=>`<li>${i.n}, gelo ${i.g}<button data-x="${x}">Tirar</button></li>`).join("")||"<li>Escolha um copão acima.</li>";
+$("total").textContent="R$ "+(cart.length*11).toFixed(2).replace(".",",");check()}
+function check(){$("enviar").disabled=!(cart.length&&$("maior").checked&&$("nome").value.trim()&&$("fone").value.trim())}
+$("carrinho").onclick=e=>{if(e.target.dataset.x){cart.splice(+e.target.dataset.x,1);draw()}};
+document.addEventListener("input",check);document.addEventListener("change",check);
+$("enviar").onclick=()=>{let t=["Pedido Só por Hoje",...cart.map(i=>`1x ${i.n}, gelo ${i.g}: R$ 11,00`),`Total dos copões: ${$("total").textContent}`,"Retirada na loja",`Nome: ${$("nome").value}`,`WhatsApp: ${$("fone").value}`];
+location.href="https://wa.me/5531985854150?text="+encodeURIComponent(t.join("\n"))};
+draw();
+</script></body></html>
